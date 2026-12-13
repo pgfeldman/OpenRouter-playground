@@ -1,0 +1,281 @@
+import { OpenRouterComms, ChatUnit, ChatRoles } from './OpenRouterComms';
+import { localFs } from './localFs';
+import { ProjectConfig } from './ProjectConfig';
+import { YamlChatLogger } from './YamlChatLogger';
+
+// ---------------------------------------------------------
+// DOM Elements
+// ---------------------------------------------------------
+const projectSelect = document.getElementById('project-select') as HTMLSelectElement;
+const updateProjectBtn = document.getElementById('btn-update-project') as HTMLButtonElement;
+const modelInput = document.getElementById('model-input') as HTMLInputElement;
+const modelList = document.getElementById('model-list') as HTMLDataListElement;
+const newProjectBtn = document.getElementById('btn-new-project') as HTMLButtonElement;
+const loggingCheckbox = document.getElementById('chk-logging') as HTMLInputElement;
+
+const chatMessages = document.getElementById('chat-messages') as HTMLDivElement;
+const chatInput = document.getElementById('chat-input') as HTMLTextAreaElement;
+const sendBtn = document.getElementById('btn-send') as HTMLButtonElement;
+const rawSendBtn = document.getElementById('btn-raw-send') as HTMLButtonElement;
+const spinner = document.getElementById('spinner') as HTMLDivElement;
+
+const debugConsole = document.getElementById('debug-console') as HTMLDivElement;
+const clearDebugBtn = document.getElementById('btn-clear-debug') as HTMLButtonElement;
+
+// ---------------------------------------------------------
+// Debug Console Interceptor
+// ---------------------------------------------------------
+function appendDebug(level: 'log' | 'warn' | 'error', args: unknown[]) {
+    const line = document.createElement('div');
+    line.className = `log-line log-${level}`;
+    line.textContent = args
+        .map(arg => (typeof arg === 'object' ? JSON.stringify(arg, null, 2) : String(arg)))
+        .join(' ');
+    debugConsole.appendChild(line);
+    debugConsole.scrollTop = debugConsole.scrollHeight;
+}
+
+const origLog = console.log.bind(console);
+const origWarn = console.warn.bind(console);
+const origError = console.error.bind(console);
+
+console.log = (...args: unknown[]) => {
+    origLog(...args);
+    appendDebug('log', args);
+};
+console.warn = (...args: unknown[]) => {
+    origWarn(...args);
+    appendDebug('warn', args);
+};
+console.error = (...args: unknown[]) => {
+    origError(...args);
+    appendDebug('error', args);
+};
+
+clearDebugBtn.addEventListener('click', () => {
+    debugConsole.innerHTML = '';
+});
+
+// ---------------------------------------------------------
+// Application State
+// ---------------------------------------------------------
+const apiKey = import.meta.env.VITE_OPENROUTER_API_KEY;
+if (!apiKey) {
+    console.error('Missing VITE_OPENROUTER_API_KEY in .env file.');
+}
+
+const comms = new OpenRouterComms(apiKey || '');
+let currentConfig: ProjectConfig | null = null;
+let currentLogger: YamlChatLogger | null = null;
+let chatHistory: any[] = [];
+let prefillBuffer: string = '';
+let availableModels: string[] = [];
+
+// ---------------------------------------------------------
+// UI Helpers
+// ---------------------------------------------------------
+function appendChatBalloon(role: 'user' | 'assistant', text: string) {
+    const balloon = document.createElement('div');
+    balloon.className = `chat-balloon ${role}`;
+    balloon.textContent = text;
+    chatMessages.appendChild(balloon);
+    chatMessages.scrollTop = chatMessages.scrollHeight;
+}
+
+function setWaiting(waiting: boolean) {
+    sendBtn.disabled = waiting;
+    rawSendBtn.disabled = waiting;
+    spinner.classList.toggle('hidden', !waiting);
+}
+
+// ---------------------------------------------------------
+// Initialization
+// ---------------------------------------------------------
+async function loadProjectList() {
+    try {
+        const result = await localFs.listDir('projects');
+        const dirs = result.entries.filter(e => e.isDirectory).map(e => e.name).sort();
+
+        projectSelect.innerHTML = '<option value="">-- Select a project --</option>';
+        for (const dir of dirs) {
+            const opt = document.createElement('option');
+            opt.value = dir;
+            opt.textContent = dir;
+            projectSelect.appendChild(opt);
+        }
+        console.log(`Loaded ${dirs.length} project(s) from projects/.`);
+    } catch (err) {
+        console.error('Failed to list projects directory:', err);
+    }
+}
+
+async function loadModelList() {
+    try {
+        const models = await comms.getModels([], ['text']);
+        availableModels = models.map(m => m.name).sort();
+
+        modelList.innerHTML = '';
+        for (const name of availableModels) {
+            const opt = document.createElement('option');
+            opt.value = name;
+            modelList.appendChild(opt);
+        }
+        console.log(`Loaded ${availableModels.length} models into Change Model combobox.`);
+    } catch (err) {
+        console.error('Failed to load OpenRouter models:', err);
+    }
+}
+
+// ---------------------------------------------------------
+// Event Handlers
+// ---------------------------------------------------------
+projectSelect.addEventListener('change', async () => {
+    const projectName = projectSelect.value;
+    if (!projectName) {
+        currentConfig = null;
+        currentLogger = null;
+        return;
+    }
+
+    const projectDir = `projects/${projectName}`;
+    try {
+        const config = new ProjectConfig(projectDir);
+        await config.load();
+        currentConfig = config;
+
+        const modelName = config.getModelName();
+        comms.setModel(modelName);
+        modelInput.value = modelName;
+        loggingCheckbox.checked = config.isLogging();
+
+        // Reset chat UI and history with the project's system prompt
+        chatMessages.innerHTML = '';
+        chatHistory = [];
+        const sysPrompt = config.getSystemPrompt().trim();
+        if (sysPrompt) {
+            chatHistory.push(new ChatUnit(sysPrompt, ChatRoles.SYSTEM).toDict());
+            prefillBuffer = `${sysPrompt}\n\n`;
+        }
+
+        currentLogger = new YamlChatLogger(projectDir);
+        console.log(`Loaded project "${config.getProjectName()}" | Model: ${modelName} | Logging: ${config.isLogging()}`);
+    } catch (err) {
+        console.error(`Failed to load project "${projectName}":`, err);
+    }
+});
+
+updateProjectBtn.addEventListener('click', async () => {
+    if (!currentConfig) {
+        console.warn('No project loaded. Select a project before updating.');
+        return;
+    }
+    const activeModel = comms.getModelName();
+    if (!activeModel) {
+        console.warn('No active model set in OpenRouterComms.');
+        return;
+    }
+
+    try {
+        currentConfig.setModelName(activeModel);
+        await currentConfig.save();
+        console.log(`Updated ${currentConfig.getProjectName()}/config.yaml with model: ${activeModel}`);
+    } catch (err) {
+        console.error('Failed to update project config:', err);
+    }
+});
+
+modelInput.addEventListener('change', () => {
+    const selected = modelInput.value.trim();
+    if (!selected) return;
+    comms.setModel(selected);
+    console.log(`Model changed to: ${selected}`);
+});
+
+newProjectBtn.addEventListener('click', () => {
+    alert('Creating a new project must be done manually for now.');
+});
+
+sendBtn.addEventListener('click', async () => {
+    const promptText = chatInput.value.trim();
+    if (!promptText) return;
+
+    if (!comms.getModelName()) {
+        console.error('No model selected. Load a project or choose a model first.');
+        return;
+    }
+
+    chatInput.value = '';
+    appendChatBalloon('user', promptText);
+
+    const userUnit = new ChatUnit(promptText, ChatRoles.USER);
+    chatHistory.push(userUnit.toDict());
+
+    setWaiting(true);
+    try {
+        const result = await comms.getChatCompletion(chatHistory);
+        const replyUnit = result.ChatUnit;
+        const replyText = replyUnit.content;
+        const cot = result.reasoning_summary || '';
+
+        chatHistory.push(replyUnit.toDict());
+        appendChatBalloon('assistant', replyText);
+
+        console.log(`Tokens -> Input: ${result.input_tokens}, Reasoning: ${result.reasoning_tokens ?? 0}`);
+
+        if (loggingCheckbox.checked && currentLogger) {
+            await currentLogger.appendInteraction(promptText, replyText, cot);
+            console.log(`Saved turn to ${currentLogger.getLogFilePath()}`);
+        }
+    } catch (err) {
+        console.error('Chat request failed:', err);
+    } finally {
+        setWaiting(false);
+    }
+});
+
+rawSendBtn.addEventListener('click', async () => {
+    const inputText = chatInput.value;
+    if (!inputText.trim()) return;
+
+    if (!comms.getModelName()) {
+        console.error('No model selected. Load a project or choose a model first.');
+        return;
+    }
+
+    chatInput.value = '';
+    appendChatBalloon('user', inputText);
+
+    const sysPrompt = currentConfig ? currentConfig.getSystemPrompt().trim() : '';
+    let instruction: string;
+
+    if (prefillBuffer === '') {
+        // First turn: the input is the opening text to continue from
+        prefillBuffer = inputText;
+        instruction = 'Continue the text directly from where it leaves off. Do not add commentary or follow-up questions.';
+    } else {
+        // Subsequent turns: the input steers the next continuation
+        instruction = inputText;
+    }
+
+    setWaiting(true);
+    try {
+        const replyText = await comms.prefillCompletion(prefillBuffer, instruction, sysPrompt);
+        prefillBuffer += replyText;
+        appendChatBalloon('assistant', replyText);
+
+        if (loggingCheckbox.checked && currentLogger) {
+            await currentLogger.appendInteraction(inputText, replyText, '');
+            console.log(`Saved prefill turn to ${currentLogger.getLogFilePath()}`);
+        }
+    } catch (err) {
+        console.error('Prefill completion request failed:', err);
+    } finally {
+        setWaiting(false);
+    }
+});
+
+// ---------------------------------------------------------
+// Startup
+// ---------------------------------------------------------
+loadProjectList();
+loadModelList();

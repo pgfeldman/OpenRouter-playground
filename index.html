@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>OpenRouter Chat</title>
+    <link rel="icon" type="image/png" href="/favicon.png" />
+    <link rel="stylesheet" href="/src/style.css" />
+    <link rel="icon" type="image/jpeg" href="/favicon.jpeg" />
+</head>
+<body>
+<div class="chat-app">
+    <aside class="sidebar">
+        <div class="control-group">
+            <label for="project-select">Load Project</label>
+            <select id="project-select">
+                <option value="">-- Select a project --</option>
+            </select>
+        </div>
+
+        <button id="btn-update-project">Update Project</button>
+
+        <div class="control-group">
+            <label for="model-input">Change Model</label>
+            <input id="model-input" list="model-list" placeholder="Type to filter models..." autocomplete="off" />
+            <datalist id="model-list"></datalist>
+        </div>
+
+        <button id="btn-new-project">New Project</button>
+
+        <label class="checkbox-row">
+            <input type="checkbox" id="chk-logging" />
+            <span>Logging On/Off</span>
+        </label>
+    </aside>
+
+    <section class="chat-panel">
+        <div id="chat-messages" class="chat-messages"></div>
+
+        <div class="chat-input-bar">
+            <textarea id="chat-input" rows="5" placeholder="Type your message..."></textarea>
+            <div class="send-column">
+                <button id="btn-send">Send</button>
+                <button id="btn-raw-send">Prefill</button>
+                <div id="spinner" class="spinner hidden" aria-label="Waiting for response"></div>
+            </div>
+        </div>
+    </section>
+
+    <footer class="debug-panel">
+        <div class="debug-header">
+            <span>Debug Console</span>
+            <button id="btn-clear-debug" class="secondary">Clear</button>
+        </div>
+        <div id="debug-console" class="console-output"></div>
+    </footer>
+</div>
+
+<script type="module" src="/src/main.ts"></script>
+</body>
+</html>

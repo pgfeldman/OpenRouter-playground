@@ -1,0 +1,31 @@
+{
+  "name": "openrouter-playground",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "module",
+  "devDependencies": {
+    "@types/js-yaml": "^4.0.9",
+    "@types/node": "^26.6.6",
+    "tsx": "^4.23.15",
+    "typescript": "^7.0.2",
+    "vite": "^8.3.8"
+  },
+  "allowScripts": {
+    "esbuild@0.28.2": true,
+    "@openrouter/sdk@1.5.107": true
+  },
+  "scripts": {
+    "dev": "vite",
+    "dev:node": "tsx src/index.ts",
+    "build": "tsc && vite build"
+  },
+  "dependencies": {
+    "@openrouter/sdk": "^1.5.107",
+    "dotenv": "^18.0.10",
+    "js-yaml": "^5.5.0"
+  }
+}

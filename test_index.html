@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>OpenRouter Playground</title>
+  <link rel="stylesheet" href="/src/style.css" />
+  <link rel="icon" type="image/jpeg" href="/favicon.jpeg" />
+</head>
+<body>
+<div class="app-container">
+  <header>
+    <h1>OpenRouter Test Runner</h1>
+    <div class="header-actions">
+      <span id="status-badge" class="status idle">Idle</span>
+      <button id="btn-clear" class="secondary">Clear Output</button>
+    </div>
+  </header>
+
+  <main>
+    <aside class="controls">
+      <h2>Tests</h2>
+      <button data-test="loadYaml">Load Yaml</button>
+      <button data-test="getModels">Get Models</button>
+      <button data-test="getEmbeddingModels">Get Embedding Models</button>
+      <button data-test="rawCompletion">Raw Completion</button>
+      <button data-test="imagePrompt">Image Prompt</button>
+      <button data-test="imageChat">Image Chat</button>
+      <button data-test="getCompletion">Get Completion</button>
+      <button data-test="simpleChat">Simple Chat Completion</button>
+      <button data-test="chatCompletion">Chat Completion (Reasoning)</button>
+      <button data-test="embeddingList">Embedding List</button>
+    </aside>
+
+    <section class="console-panel">
+      <div id="console-output" class="console-output"></div>
+    </section>
+  </main>
+</div>
+
+<script type="module" src="/src/test_main.ts"></script>
+</body>
+</html>
