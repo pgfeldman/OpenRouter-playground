@@ -6,6 +6,9 @@ import { YamlChatLogger } from './YamlChatLogger';
 // ---------------------------------------------------------
 // DOM Elements
 // ---------------------------------------------------------
+const setProjectsDirBtn = document.getElementById('btn-set-projects-dir') as HTMLButtonElement;
+const projectsDirDisplay = document.getElementById('projects-dir-display') as HTMLElement;
+
 const projectSelect = document.getElementById('project-select') as HTMLSelectElement;
 const updateProjectBtn = document.getElementById('btn-update-project') as HTMLButtonElement;
 const modelInput = document.getElementById('model-input') as HTMLInputElement;
@@ -70,6 +73,7 @@ let currentLogger: YamlChatLogger | null = null;
 let chatHistory: any[] = [];
 let prefillBuffer: string = '';
 let availableModels: string[] = [];
+let projectsDir: string = '';
 
 // ---------------------------------------------------------
 // UI Helpers
@@ -92,8 +96,11 @@ function setWaiting(waiting: boolean) {
 // Initialization
 // ---------------------------------------------------------
 async function loadProjectList() {
+    if (!projectsDir) return;
+    projectsDirDisplay.textContent = projectsDir;
+
     try {
-        const result = await localFs.listDir('projects');
+        const result = await localFs.listDir(projectsDir);
         const dirs = result.entries.filter(e => e.isDirectory).map(e => e.name).sort();
 
         projectSelect.innerHTML = '<option value="">-- Select a project --</option>';
@@ -103,9 +110,9 @@ async function loadProjectList() {
             opt.textContent = dir;
             projectSelect.appendChild(opt);
         }
-        console.log(`Loaded ${dirs.length} project(s) from projects/.`);
+        console.log(`Loaded ${dirs.length} project(s) from ${projectsDir}.`);
     } catch (err) {
-        console.error('Failed to list projects directory:', err);
+        console.error(`Failed to list projects directory (${projectsDir}):`, err);
     }
 }
 
@@ -137,7 +144,7 @@ projectSelect.addEventListener('change', async () => {
         return;
     }
 
-    const projectDir = `projects/${projectName}`;
+    const projectDir = `${projectsDir.replace(/\/+$/, '')}/${projectName}`;
     try {
         const config = new ProjectConfig(projectDir);
         await config.load();
@@ -162,6 +169,15 @@ projectSelect.addEventListener('change', async () => {
     } catch (err) {
         console.error(`Failed to load project "${projectName}":`, err);
     }
+});
+
+setProjectsDirBtn.addEventListener('click', async () => {
+    const selected = await localFs.selectDirectory(projectsDir);
+    if (!selected) return;
+
+    projectsDir = selected;
+    localStorage.setItem('projectsDir', projectsDir);
+    await loadProjectList();
 });
 
 updateProjectBtn.addEventListener('click', async () => {
@@ -277,5 +293,14 @@ rawSendBtn.addEventListener('click', async () => {
 // ---------------------------------------------------------
 // Startup
 // ---------------------------------------------------------
+async function init() {
+    projectsDir = localStorage.getItem('projectsDir') || (await localFs.getHomeDir());
+    await loadProjectList();
+    if (apiKey) {
+        loadModelList();
+    }
+}
+
+init();
 loadProjectList();
 loadModelList();

@@ -15,6 +15,8 @@ declare global {
             readFile: (filePath: string) => Promise<string>;
             writeFile: (filePath: string, content: string) => Promise<void>;
             listDir: (dirPath?: string) => Promise<ListDirResult>;
+            getHomeDir: () => Promise<string>;
+            selectDirectory: (defaultPath?: string) => Promise<string | null>;
         };
     }
 }
@@ -66,5 +68,19 @@ export const localFs = {
             body: JSON.stringify({ dirPath })
         });
         return await parseJsonOrThrow(response);
+    },
+
+    async getHomeDir(): Promise<string> {
+        if (window.electronFs) {
+            return await window.electronFs.getHomeDir();
+        }
+        return 'projects';
+    },
+
+    async selectDirectory(defaultPath?: string): Promise<string | null> {
+        if (window.electronFs) {
+            return await window.electronFs.selectDirectory(defaultPath);
+        }
+        return window.prompt('Enter projects directory path:', defaultPath || 'projects');
     }
 };

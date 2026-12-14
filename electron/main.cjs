@@ -1,4 +1,4 @@
-const { app, BrowserWindow, ipcMain } = require('electron');
+const { app, BrowserWindow, ipcMain, dialog } = require('electron');
 const path = require('path');
 const fs = require('fs');
 
@@ -51,6 +51,22 @@ ipcMain.handle('fs:list', async (_event, dirPath = '.') => {
         isDirectory: entry.isDirectory()
     }));
     return { cwd: BASE_DIR, targetPath, entries };
+});
+
+ipcMain.handle('fs:getHomeDir', () => {
+    return app.getPath('home');
+});
+
+ipcMain.handle('fs:selectDir', async (_event, defaultPath) => {
+    const result = await dialog.showOpenDialog({
+        defaultPath: defaultPath || app.getPath('home'),
+        properties: ['openDirectory']
+    });
+
+    if (result.canceled || result.filePaths.length === 0) {
+        return null;
+    }
+    return result.filePaths[0];
 });
 
 app.whenReady().then(createWindow);
