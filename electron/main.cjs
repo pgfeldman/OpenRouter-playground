@@ -4,7 +4,9 @@ const fs = require('fs');
 
 // In dev, resolve paths from the project root.
 // When packaged, resolve paths next to the executable (or change to app.getPath('userData')).
-const BASE_DIR = app.isPackaged ? path.dirname(app.getPath('exe')) : process.cwd();
+const BASE_DIR = app.isPackaged
+    ? path.dirname(process.env.APPIMAGE || app.getPath('exe'))
+    : app.getAppPath();
 
 function createWindow() {
     const win = new BrowserWindow({

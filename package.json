@@ -1,7 +1,8 @@
 {
   "name": "openrouter-playground",
   "version": "1.0.0",
-  "description": "",
+  "description": "Local-first OpenRouter desktop chat client",
+  "desktopName": "openrouter-playground.desktop",
   "main": "electron/main.cjs",
   "keywords": [],
   "author": "",
@@ -44,7 +45,9 @@
       "electron/**/*"
     ],
     "linux": {
-      "target": "AppImage"
+      "target": "AppImage",
+      "category": "Utility",
+      "syncDesktopName": true
     },
     "win": {
       "target": "portable"
