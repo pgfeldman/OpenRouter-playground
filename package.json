@@ -2,7 +2,7 @@
   "name": "openrouter-playground",
   "version": "1.0.0",
   "description": "",
-  "main": "index.js",
+  "main": "electron/main.cjs",
   "keywords": [],
   "author": "",
   "license": "ISC",
@@ -10,22 +10,47 @@
   "devDependencies": {
     "@types/js-yaml": "^4.0.9",
     "@types/node": "^26.6.6",
+    "electron": "^45.7.0",
+    "electron-builder": "^26.18.0",
     "tsx": "^4.23.15",
     "typescript": "^7.0.2",
     "vite": "^8.3.8"
   },
   "allowScripts": {
     "esbuild@0.28.2": true,
-    "@openrouter/sdk@1.5.107": true
+    "@openrouter/sdk@1.5.107": true,
+    "electron@45.7.0": true
   },
   "scripts": {
     "dev": "vite",
     "dev:node": "tsx src/index.ts",
-    "build": "tsc && vite build"
+    "build": "tsc && vite build",
+    "electron:start": "npm run build && electron .",
+    "electron:package": "npm run build && electron-builder"
   },
   "dependencies": {
     "@openrouter/sdk": "^1.5.107",
     "dotenv": "^18.0.10",
     "js-yaml": "^5.5.0"
+  },
+  "build": {
+    "appId": "com.openrouter.playground",
+    "productName": "OpenRouter Playground",
+    "directories": {
+      "output": "release"
+    },
+    "files": [
+      "dist/**/*",
+      "electron/**/*"
+    ],
+    "linux": {
+      "target": "AppImage"
+    },
+    "win": {
+      "target": "portable"
+    },
+    "mac": {
+      "target": "dmg"
+    }
   }
 }

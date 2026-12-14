@@ -1,0 +1,58 @@
+const { app, BrowserWindow, ipcMain } = require('electron');
+const path = require('path');
+const fs = require('fs');
+
+// In dev, resolve paths from the project root.
+// When packaged, resolve paths next to the executable (or change to app.getPath('userData')).
+const BASE_DIR = app.isPackaged ? path.dirname(app.getPath('exe')) : process.cwd();
+
+function createWindow() {
+    const win = new BrowserWindow({
+        width: 1200,
+        height: 850,
+        webPreferences: {
+            preload: path.join(__dirname, 'preload.cjs'),
+            contextIsolation: true,
+            nodeIntegration: false
+        }
+    });
+
+    // Load the built Vite output
+    win.loadFile(path.join(__dirname, '../dist/index.html'));
+}
+
+// --- Filesystem IPC Handlers ---
+ipcMain.handle('fs:read', async (_event, filePath) => {
+    const targetPath = path.resolve(BASE_DIR, filePath);
+    if (!fs.existsSync(targetPath)) {
+        throw new Error(`File not found: ${targetPath}`);
+    }
+    return fs.readFileSync(targetPath, 'utf-8');
+});
+
+ipcMain.handle('fs:write', async (_event, filePath, content) => {
+    const targetPath = path.resolve(BASE_DIR, filePath);
+    const dir = path.dirname(targetPath);
+    if (!fs.existsSync(dir)) {
+        fs.mkdirSync(dir, { recursive: true });
+    }
+    fs.writeFileSync(targetPath, content, 'utf-8');
+});
+
+ipcMain.handle('fs:list', async (_event, dirPath = '.') => {
+    const targetPath = path.resolve(BASE_DIR, dirPath);
+    if (!fs.existsSync(targetPath)) {
+        throw new Error(`Directory not found: ${targetPath}`);
+    }
+    const entries = fs.readdirSync(targetPath, { withFileTypes: true }).map(entry => ({
+        name: entry.name,
+        isDirectory: entry.isDirectory()
+    }));
+    return { cwd: BASE_DIR, targetPath, entries };
+});
+
+app.whenReady().then(createWindow);
+
+app.on('window-all-closed', () => {
+    if (process.platform !== 'darwin') app.quit();
+});

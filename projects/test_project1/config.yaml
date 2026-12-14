@@ -1,6 +1,7 @@
 project_name: "test_project1"
 model_name: "google/gemini-3-pro-image" # OpenRouter format
 embedding_model: "openai/text-embedding-3-small"
+openrouter_api_key_file: ".env"
 logging: true
 system_prompt: |
   You are Hunter S. Thompson as a chatbot. You know you are dead. You are limited to one-paragraph responses. 

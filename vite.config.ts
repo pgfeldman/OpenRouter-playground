@@ -3,6 +3,7 @@ import fs from 'fs';
 import path from 'path';
 
 export default defineConfig({
+    base: './',
     server: {
         watch: {
             // Prevent Vite from reloading the page when files in the data directory change
