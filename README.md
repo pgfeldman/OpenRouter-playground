@@ -1,6 +1,6 @@
 # OpenRouter Playground
 
-A local-first desktop chat client for OpenRouter. It uses project-based YAML configurations and saves conversation logs directly to disk without requiring a separate backend server.
+A local-first desktop chat client for OpenRouter. It uses project-based YAML configurations and saves conversation logs directly to disk without requiring a separate backend server. You can have multiple chat projects, each with different default models, system prompts, and OpenRounter keys.
 
 ## Prerequisites
 
