@@ -1,0 +1,92 @@
+#new-project-dialog {
+    margin: auto;
+    inset: 0;
+    width: 480px;
+    max-width: 92vw;
+    padding: 20px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--surface);
+    color: var(--text);
+    font-family: inherit;
+}
+
+#new-project-dialog::backdrop {
+    background: rgba(0, 0, 0, 0.6);
+}
+
+#new-project-dialog h3 {
+    margin: 0 0 14px 0;
+}
+
+#new-project-dialog .np-field {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    margin-bottom: 12px;
+}
+
+#new-project-dialog .np-row {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    margin-bottom: 12px;
+}
+
+#new-project-dialog .np-field-grow {
+    flex: 1;
+    margin-bottom: 0;
+}
+
+#new-project-dialog .np-checkbox-label {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-top: 18px;
+    cursor: pointer;
+}
+
+#new-project-dialog input[type="text"],
+#new-project-dialog select,
+#new-project-dialog textarea {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 6px 8px;
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    background: var(--bg);
+    color: var(--text);
+    font-family: inherit;
+}
+
+#new-project-dialog textarea {
+    min-height: 90px;
+    resize: vertical;
+}
+
+#np-error {
+    color: var(--error);
+    font-size: 0.9em;
+    min-height: 1.2em;
+    margin-bottom: 10px;
+}
+
+#new-project-dialog .np-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+}
+
+#np-create {
+    background: var(--accent);
+    color: var(--bg);
+    border: none;
+    border-radius: 4px;
+    padding: 6px 14px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+#np-create:hover {
+    background: var(--accent-hover);
+}

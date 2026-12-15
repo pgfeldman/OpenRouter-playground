@@ -7,18 +7,20 @@ interface RawProjectConfig {
     embedding_model?: string;
     openrouter_api_key_file?: string;
     logging?: boolean;
+    reasoning?: string;
     system_prompt?: string;
 }
 
 export class ProjectConfig {
     private projectDir: string;
     private projectName: string = '';
-    private modelName: string = '';
-    private embeddingModel: string = '';
+    private modelName: string = 'google/gemini-2.5-flash';
+    private embeddingModel: string = 'openai/text-embedding-3-small';
     private apiKeyFile: string = '.env';
     private apiKey: string = '';
-    private logging: boolean = false;
-    private systemPrompt: string = '';
+    private logging: boolean = true;
+    private reasoning: string = 'NONE';
+    private systemPrompt: string = 'You are a helpful assistant.';
 
     constructor(projectDir: string) {
         this.projectDir = projectDir.replace(/\/+$/, '');
@@ -33,7 +35,8 @@ export class ProjectConfig {
         this.modelName = parsed.model_name ?? '';
         this.embeddingModel = parsed.embedding_model ?? '';
         this.apiKeyFile = parsed.openrouter_api_key_file ?? '.env';
-        this.logging = Boolean(parsed.logging);
+        this.logging = parsed.logging !== undefined ? Boolean(parsed.logging) : true;
+        this.reasoning = (parsed.reasoning ?? 'NONE').toUpperCase();
         this.systemPrompt = parsed.system_prompt ?? '';
 
         this.apiKey = await this.loadApiKeyFromFile(this.apiKeyFile);
@@ -63,7 +66,6 @@ export class ProjectConfig {
             }
         }
 
-        // Fallback: if the file is not key=value format, treat the first non-comment line as the raw key
         if (lines.length > 0 && !lines[0].includes('=')) {
             return lines[0];
         }
@@ -79,6 +81,10 @@ export class ProjectConfig {
         return this.projectName;
     }
 
+    setProjectName(projectName: string): void {
+        this.projectName = projectName;
+    }
+
     getModelName(): string {
         return this.modelName;
     }
@@ -89,6 +95,10 @@ export class ProjectConfig {
 
     getEmbeddingModel(): string {
         return this.embeddingModel;
+    }
+
+    setEmbeddingModel(embeddingModel: string): void {
+        this.embeddingModel = embeddingModel;
     }
 
     getApiKeyFile(): string {
@@ -107,8 +117,24 @@ export class ProjectConfig {
         return this.logging;
     }
 
+    setLogging(logging: boolean): void {
+        this.logging = logging;
+    }
+
+    getReasoning(): string {
+        return this.reasoning;
+    }
+
+    setReasoning(reasoning: string): void {
+        this.reasoning = reasoning.toUpperCase();
+    }
+
     getSystemPrompt(): string {
         return this.systemPrompt;
+    }
+
+    setSystemPrompt(systemPrompt: string): void {
+        this.systemPrompt = systemPrompt;
     }
 
     async save(): Promise<void> {
@@ -119,6 +145,7 @@ export class ProjectConfig {
             embedding_model: this.embeddingModel,
             openrouter_api_key_file: this.apiKeyFile,
             logging: this.logging,
+            reasoning: this.reasoning,
             system_prompt: this.systemPrompt
         };
         const yamlContent = yaml.dump(data, { lineWidth: -1, noRefs: true });

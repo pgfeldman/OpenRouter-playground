@@ -368,7 +368,7 @@ export class OpenRouterComms {
             "Content-Type": "application/json"
         };
 
-        const payload = {
+        const reasoning_payload = {
             model: this.modelName,
             messages: chatHistoryList,
             temperature: this.temperature,
@@ -379,7 +379,21 @@ export class OpenRouterComms {
             }
         };
 
+        const no_reasoning_payload = {
+            model: this.modelName,
+            messages: chatHistoryList,
+            temperature: this.temperature,
+            top_p: this.topP,
+            include_reasoning: false,
+        }
+
+
         try {
+            let payload = no_reasoning_payload
+            if (this.reasoningLevel !== ReasoningLevels.NONE){
+                payload = reasoning_payload;
+            }
+
             const response = await fetch("https://openrouter.ai/api/v1/chat/completions", {
                 method: "POST",
                 headers: headers,

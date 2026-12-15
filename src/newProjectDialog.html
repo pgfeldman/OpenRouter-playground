@@ -1,0 +1,51 @@
+<dialog id="new-project-dialog">
+
+    <form id="new-project-form" method="dialog">
+        <h3>Create New Project</h3>
+
+        <div class="np-field">
+            <label for="np-project-name">Project Name (Folder Name)</label>
+            <input type="text" id="np-project-name" required />
+        </div>
+
+        <div class="np-field">
+            <label for="np-model-name">Model Name</label>
+            <input type="text" id="np-model-name" list="np-model-list" />
+            <datalist id="np-model-list"></datalist>
+        </div>
+
+        <div class="np-field">
+            <label for="np-embedding-model">Embedding Model</label>
+            <input type="text" id="np-embedding-model" />
+        </div>
+
+        <div class="np-field">
+            <label for="np-api-key-file">OpenRouter API Key File</label>
+            <input type="text" id="np-api-key-file" />
+        </div>
+
+        <div class="np-row">
+            <div class="np-field" style="flex: 1; margin-bottom: 0;">
+                <label for="np-reasoning">Reasoning Level</label>
+                <select id="np-reasoning"></select>
+            </div>
+
+            <label style="display: flex; align-items: center; gap: 6px; margin-top: 18px; cursor: pointer;">
+                <input type="checkbox" id="np-logging" checked />
+                Logging
+            </label>
+        </div>
+
+        <div class="np-field">
+            <label for="np-system-prompt">System Prompt</label>
+            <textarea id="np-system-prompt"></textarea>
+        </div>
+
+        <div id="np-error"></div>
+
+        <div class="np-actions">
+            <button type="button" id="np-cancel">Cancel</button>
+            <button type="submit" id="np-create">Create Project</button>
+        </div>
+    </form>
+</dialog>

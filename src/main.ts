@@ -1,4 +1,5 @@
 import { OpenRouterComms, ChatUnit, ChatRoles, ReasoningLevels } from './OpenRouterComms';
+import { initNewProjectDialog, openNewProjectDialog } from './newProjectDialog';
 import { localFs } from './localFs';
 import { ProjectConfig } from './ProjectConfig';
 import { YamlChatLogger } from './YamlChatLogger';
@@ -192,6 +193,13 @@ projectSelect.addEventListener('change', async () => {
         modelInput.value = modelName;
         loggingCheckbox.checked = config.isLogging();
 
+        const reasoningKey = config.getReasoning() as keyof typeof ReasoningLevels;
+        if (reasoningKey in ReasoningLevels) {
+            const level = ReasoningLevels[reasoningKey];
+            comms.setReasoningLevel(level);
+            reasoningSelect.value = String(level);
+        }
+
         // Reset chat UI and history with the project's system prompt
         chatMessages.innerHTML = '';
         chatHistory = [];
@@ -228,6 +236,10 @@ updateProjectBtn.addEventListener('click', async () => {
         console.warn('No active model set in OpenRouterComms.');
         return;
     }
+    const selectedOption = reasoningSelect.options[reasoningSelect.selectedIndex];
+    if (selectedOption && selectedOption.textContent) {
+        currentConfig.setReasoning(selectedOption.textContent);
+    }
 
     try {
         currentConfig.setModelName(activeModel);
@@ -246,7 +258,11 @@ modelInput.addEventListener('change', () => {
 });
 
 newProjectBtn.addEventListener('click', () => {
-    alert('Creating a new project must be done manually for now.');
+    openNewProjectDialog(projectsDir, comms.getModelName(), async (createdProjectName) => {
+        await loadProjectList();
+        projectSelect.value = createdProjectName;
+        projectSelect.dispatchEvent(new Event('change'));
+    });
 });
 
 sendBtn.addEventListener('click', async () => {
@@ -349,10 +365,13 @@ async function init() {
     const savedDir = await localFs.getSetting('projectsDir');
     projectsDir = savedDir || (await localFs.getHomeDir());
     populateReasoningLevels();
+    initNewProjectDialog();
     await loadProjectList();
     if (apiKey) {
-        loadModelList();
+        await loadModelList();
     }
 }
 
-init();
+init().catch(err => {
+    console.error('Initialization failed:', err);
+});
