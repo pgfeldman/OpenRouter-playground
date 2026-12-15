@@ -1,4 +1,4 @@
-import { OpenRouterComms, ChatUnit, ChatRoles } from './OpenRouterComms';
+import { OpenRouterComms, ChatUnit, ChatRoles, ReasoningLevels } from './OpenRouterComms';
 import { localFs } from './localFs';
 import { ProjectConfig } from './ProjectConfig';
 import { YamlChatLogger } from './YamlChatLogger';
@@ -24,6 +24,10 @@ const spinner = document.getElementById('spinner') as HTMLDivElement;
 
 const debugConsole = document.getElementById('debug-console') as HTMLDivElement;
 const clearDebugBtn = document.getElementById('btn-clear-debug') as HTMLButtonElement;
+
+const reasoningSelect = document.getElementById('reasoning-select') as HTMLSelectElement;
+const logfileInput = document.getElementById('logfile-input') as HTMLInputElement;
+const setLogfileBtn = document.getElementById('btn-set-logfile') as HTMLButtonElement;
 
 // ---------------------------------------------------------
 // Debug Console Interceptor
@@ -92,6 +96,38 @@ function setWaiting(waiting: boolean) {
     spinner.classList.toggle('hidden', !waiting);
 }
 
+function populateReasoningLevels() {
+    reasoningSelect.innerHTML = '';
+    const entries = Object.entries(ReasoningLevels).filter(([key]) => isNaN(Number(key)));
+
+    for (const [label, value] of entries) {
+        const opt = document.createElement('option');
+        opt.value = String(value);
+        opt.textContent = label;
+        reasoningSelect.appendChild(opt);
+    }
+
+    reasoningSelect.value = String(comms.getReasoningLevel());
+}
+
+reasoningSelect.addEventListener('change', () => {
+    const selected = reasoningSelect.value as ReasoningLevels;
+    comms.setReasoningLevel(selected);
+    console.log(`Reasoning level set to: ${selected}`);
+});
+
+function syncLogfileControls() {
+    const enabled = loggingCheckbox.checked && currentLogger !== null;
+    logfileInput.disabled = !enabled;
+    setLogfileBtn.disabled = !enabled;
+
+    if (currentLogger) {
+        logfileInput.value = currentLogger.getLogFileName();
+    } else {
+        logfileInput.value = '';
+    }
+}
+
 // ---------------------------------------------------------
 // Initialization
 // ---------------------------------------------------------
@@ -141,6 +177,7 @@ projectSelect.addEventListener('change', async () => {
     if (!projectName) {
         currentConfig = null;
         currentLogger = null;
+        syncLogfileControls();
         return;
     }
 
@@ -165,6 +202,7 @@ projectSelect.addEventListener('change', async () => {
         }
 
         currentLogger = new YamlChatLogger(projectDir);
+        syncLogfileControls()
         console.log(`Loaded project "${config.getProjectName()}" | Model: ${modelName} | Logging: ${config.isLogging()}`);
     } catch (err) {
         console.error(`Failed to load project "${projectName}":`, err);
@@ -176,7 +214,7 @@ setProjectsDirBtn.addEventListener('click', async () => {
     if (!selected) return;
 
     projectsDir = selected;
-    localStorage.setItem('projectsDir', projectsDir);
+    await localFs.setSetting('projectsDir', projectsDir);
     await loadProjectList();
 });
 
@@ -290,11 +328,27 @@ rawSendBtn.addEventListener('click', async () => {
     }
 });
 
+loggingCheckbox.addEventListener('change', () => {
+    syncLogfileControls();
+});
+
+setLogfileBtn.addEventListener('click', () => {
+    if (!currentLogger) return;
+    const newName = logfileInput.value.trim();
+    if (!newName) return;
+
+    currentLogger.setLogFileName(newName);
+    logfileInput.value = currentLogger.getLogFileName();
+    console.log(`Logfile name set to: ${currentLogger.getLogFileName()}`);
+});
+
 // ---------------------------------------------------------
 // Startup
 // ---------------------------------------------------------
 async function init() {
-    projectsDir = localStorage.getItem('projectsDir') || (await localFs.getHomeDir());
+    const savedDir = await localFs.getSetting('projectsDir');
+    projectsDir = savedDir || (await localFs.getHomeDir());
+    populateReasoningLevels();
     await loadProjectList();
     if (apiKey) {
         loadModelList();
@@ -302,5 +356,3 @@ async function init() {
 }
 
 init();
-loadProjectList();
-loadModelList();

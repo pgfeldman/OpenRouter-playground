@@ -133,6 +133,14 @@ export class OpenRouterComms {
         return this.modelName;
     }
 
+    getReasoningLevel(): ReasoningLevels {
+        return <ReasoningLevels>this.reasoningLevel;
+    }
+
+    setReasoningLevel(level: ReasoningLevels): void {
+        this.reasoningLevel = level;
+    }
+
     async getModels(modelExclude: string[] = [], typeInclude: string[] = []): Promise<ModelInfo[]> {
         try {
             const response = await fetch("https://openrouter.ai/api/v1/models");

@@ -44,6 +44,17 @@ export class YamlChatLogger {
         return [...this.entries];
     }
 
+    setLogFileName(newName: string): void {
+        const trimmed = newName.trim();
+        if (!trimmed) return;
+
+        // Strip any directory separators and ensure a .yaml extension
+        const safeName = trimmed.replace(/[/\\]/g, '');
+        this.logFileName = safeName.endsWith('.yaml') || safeName.endsWith('.yml')
+            ? safeName
+            : `${safeName}.yaml`;
+    }
+
     /**
      * Starts a fresh in-memory log with a new timestamped filename.
      */

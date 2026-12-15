@@ -23,6 +23,20 @@ function createWindow() {
     win.loadFile(path.join(__dirname, '../dist/index.html'));
 }
 
+function getSettingsPath() {
+    return path.join(app.getPath('userData'), 'settings.json');
+}
+
+function readSettings() {
+    const settingsPath = getSettingsPath();
+    if (!fs.existsSync(settingsPath)) return {};
+    try {
+        return JSON.parse(fs.readFileSync(settingsPath, 'utf-8'));
+    } catch {
+        return {};
+    }
+}
+
 // --- Filesystem IPC Handlers ---
 ipcMain.handle('fs:read', async (_event, filePath) => {
     const targetPath = path.resolve(BASE_DIR, filePath);
@@ -67,6 +81,19 @@ ipcMain.handle('fs:selectDir', async (_event, defaultPath) => {
         return null;
     }
     return result.filePaths[0];
+});
+
+ipcMain.handle('settings:get', (_event, key) => {
+    const settings = readSettings();
+    return settings[key] ?? null;
+});
+
+ipcMain.handle('settings:set', (_event, key, value) => {
+    const settings = readSettings();
+    settings[key] = value;
+    const settingsPath = getSettingsPath();
+    fs.mkdirSync(path.dirname(settingsPath), { recursive: true });
+    fs.writeFileSync(settingsPath, JSON.stringify(settings, null, 2), 'utf-8');
 });
 
 app.whenReady().then(createWindow);

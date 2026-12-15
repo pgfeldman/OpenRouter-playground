@@ -17,6 +17,8 @@ declare global {
             listDir: (dirPath?: string) => Promise<ListDirResult>;
             getHomeDir: () => Promise<string>;
             selectDirectory: (defaultPath?: string) => Promise<string | null>;
+            getSetting: (key: string) => Promise<string | null>;
+            setSetting: (key: string, value: string) => Promise<void>;
         };
     }
 }
@@ -82,5 +84,20 @@ export const localFs = {
             return await window.electronFs.selectDirectory(defaultPath);
         }
         return window.prompt('Enter projects directory path:', defaultPath || 'projects');
+    },
+
+    async getSetting(key: string): Promise<string | null> {
+        if (window.electronFs) {
+            return await window.electronFs.getSetting(key);
+        }
+        return localStorage.getItem(key);
+    },
+
+    async setSetting(key: string, value: string): Promise<void> {
+        if (window.electronFs) {
+            await window.electronFs.setSetting(key, value);
+            return;
+        }
+        localStorage.setItem(key, value);
     }
 };
