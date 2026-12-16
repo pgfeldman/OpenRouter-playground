@@ -1,5 +1,15 @@
 # OpenRouter Playground
 
+## Download and First Launch
+
+Prebuilt binaries for Linux, Windows, and macOS are available on the [GitHub Releases](https://github.com/pgfeldman/openrouter-playground/releases/latest) page.
+
+Because the release builds are not signed with paid Apple or Windows developer certificates, your operating system may display a security prompt the first time you open the app:
+
+- **Linux (`.AppImage`):** Mark the file as executable before running it by opening a terminal in your download folder and running `chmod +x "OpenRouter Playground-1.0.0.AppImage"` (or enable **Allow executing file as program** in the file's properties).
+- **Windows (`.exe`):** If Windows SmartScreen displays "Windows protected your PC," click **More info** and then **Run anyway**.
+- **macOS (`.dmg`):** Open the `.dmg` and drag **OpenRouter Playground** into your **Applications** folder. If macOS Gatekeeper blocks the app from opening, right-click (or Control-click) the app in **Applications** and select **Open**, or open **System Settings > Privacy & Security** and click **Open Anyway**.
+
 ![Application screenshot](data/screenshot.png)
 
 A local-first desktop chat client for OpenRouter. It uses project-based YAML configurations and saves conversation logs directly to disk without requiring a separate backend server. You can maintain multiple chat projects, each with its own default model, reasoning level, system prompt, and OpenRouter key.
