@@ -27,7 +27,7 @@ jobs:
     steps:
       - name: Checkout repository
         # Replace @v4 with the latest major tag from github.com/actions/checkout/releases
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Set up Node.js
         # Replace @v4 with the latest major tag from github.com/actions/setup-node/releases
