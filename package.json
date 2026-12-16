@@ -5,7 +5,7 @@
   "desktopName": "openrouter-playground.desktop",
   "main": "electron/main.cjs",
   "keywords": [],
-  "author": "",
+  "author": "pgfeldman (https://github.com/pgfeldman)",
   "license": "ISC",
   "type": "module",
   "devDependencies": {
@@ -42,7 +42,8 @@
     },
     "files": [
       "dist/**/*",
-      "electron/**/*"
+      "electron/**/*",
+      "build/icon.png"
     ],
     "linux": {
       "target": "AppImage",
