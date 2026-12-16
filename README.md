@@ -12,7 +12,7 @@ Because the release builds are not signed with paid Apple or Windows developer c
 
 ![Application screenshot](data/screenshot.png)
 
-A local-first desktop chat client for OpenRouter. It uses project-based YAML configurations and saves conversation logs directly to disk without requiring a separate backend server. You can maintain multiple chat projects, each with its own default model, reasoning level, system prompt, and OpenRouter key.
+A local-first desktop chat client for OpenRouter ([sign up here](https://openrouter.ai/sign-up)). It uses project-based YAML configurations and saves conversation logs directly to disk without requiring a separate backend server. You can maintain multiple chat projects, each with its own default model, reasoning level, system prompt, and OpenRouter key.
 
 ## Prerequisites
 
