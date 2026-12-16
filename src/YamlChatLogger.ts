@@ -125,7 +125,7 @@ export class YamlChatLogger {
         return result.entries
             .filter(entry =>
                 !entry.isDirectory &&
-                entry.name.startsWith('log_') &&
+                entry.name.startsWith('log') &&
                 (entry.name.endsWith('.yaml') || entry.name.endsWith('.yml'))
             )
             .map(entry => entry.name)

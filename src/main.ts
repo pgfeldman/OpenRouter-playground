@@ -30,6 +30,10 @@ const reasoningSelect = document.getElementById('reasoning-select') as HTMLSelec
 const logfileInput = document.getElementById('logfile-input') as HTMLInputElement;
 const setLogfileBtn = document.getElementById('btn-set-logfile') as HTMLButtonElement;
 
+const continueChatInput = document.getElementById('continue-chat-input') as HTMLInputElement;
+const continueChatList = document.getElementById('continue-chat-list') as HTMLDataListElement;
+const continueChatBtn = document.getElementById('btn-continue-chat') as HTMLButtonElement;
+
 // ---------------------------------------------------------
 // Debug Console Interceptor
 // ---------------------------------------------------------
@@ -170,6 +174,28 @@ async function loadModelList() {
     }
 }
 
+async function populateContinueChatList() {
+    continueChatList.innerHTML = '';
+    continueChatInput.value = '';
+
+    const hasLogger = currentLogger !== null;
+    continueChatInput.disabled = !hasLogger;
+    continueChatBtn.disabled = !hasLogger;
+
+    if (!currentLogger) return;
+
+    try {
+        const files = await currentLogger.listLogFiles();
+        for (const file of files) {
+            const opt = document.createElement('option');
+            opt.value = file;
+            continueChatList.appendChild(opt);
+        }
+    } catch (err) {
+        console.error('Failed to list log files:', err);
+    }
+}
+
 // ---------------------------------------------------------
 // Event Handlers
 // ---------------------------------------------------------
@@ -179,6 +205,7 @@ projectSelect.addEventListener('change', async () => {
         currentConfig = null;
         currentLogger = null;
         syncLogfileControls();
+        await populateContinueChatList();
         return;
     }
 
@@ -211,6 +238,7 @@ projectSelect.addEventListener('change', async () => {
 
         currentLogger = new YamlChatLogger(projectDir);
         syncLogfileControls()
+        await populateContinueChatList();
         console.log(`Loaded project "${config.getProjectName()}" | Model: ${modelName} | Logging: ${config.isLogging()}`);
     } catch (err) {
         console.error(`Failed to load project "${projectName}":`, err);
@@ -356,6 +384,39 @@ setLogfileBtn.addEventListener('click', () => {
     currentLogger.setLogFileName(newName);
     logfileInput.value = currentLogger.getLogFileName();
     console.log(`Logfile name set to: ${currentLogger.getLogFileName()}`);
+});
+
+continueChatBtn.addEventListener('click', async () => {
+    if (!currentLogger || !currentConfig) return;
+
+    const selectedFile = continueChatInput.value.trim();
+    if (!selectedFile) {
+        console.warn('Select a log file before clicking Set.');
+        return;
+    }
+
+    try {
+        const entries = await currentLogger.loadLog(selectedFile);
+        const sysPrompt = currentConfig.getSystemPrompt().trim();
+
+        chatHistory = currentLogger.toChatHistory(sysPrompt || undefined);
+
+        prefillBuffer = sysPrompt ? `${sysPrompt}\n\n` : '';
+        for (const entry of entries) {
+            prefillBuffer += `${entry.user_prompt}\n\n${entry.response}\n\n`;
+        }
+
+        chatMessages.innerHTML = '';
+        for (const entry of entries) {
+            appendChatBalloon('user', entry.user_prompt);
+            appendChatBalloon('assistant', entry.response);
+        }
+
+        logfileInput.value = currentLogger.getLogFileName();
+        console.log(`Loaded ${entries.length} turn(s) from ${selectedFile}.`);
+    } catch (err) {
+        console.error(`Failed to load log file "${selectedFile}":`, err);
+    }
 });
 
 // ---------------------------------------------------------

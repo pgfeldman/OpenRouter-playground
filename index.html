@@ -17,6 +17,13 @@
         </div>
 
         <div class="control-group">
+            <label for="project-select">Load Project</label>
+            <select id="project-select">
+                <option value="">-- Select a project --</option>
+            </select>
+        </div>
+
+        <div class="control-group">
             <label for="logfile-input">Logfile Name</label>
             <div style="display: flex; gap: 6px;">
                 <input type="text" id="logfile-input" placeholder="log_YYYY-MM-DD.yaml" disabled style="flex: 1; min-width: 0;" />
@@ -25,10 +32,12 @@
         </div>
 
         <div class="control-group">
-            <label for="project-select">Load Project</label>
-            <select id="project-select">
-                <option value="">-- Select a project --</option>
-            </select>
+            <label for="continue-chat-input">Continue Chat</label>
+            <div style="display: flex; gap: 6px;">
+                <input type="text" id="continue-chat-input" list="continue-chat-list" placeholder="Select a log file..." disabled style="flex: 1; min-width: 0;" />
+                <datalist id="continue-chat-list"></datalist>
+                <button id="btn-continue-chat" disabled>Set</button>
+            </div>
         </div>
 
         <button id="btn-update-project">Update Project</button>

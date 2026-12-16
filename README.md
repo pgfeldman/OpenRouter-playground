@@ -2,7 +2,7 @@
 
 ![Application screenshot](data/screenshot.png)
 
-A local-first desktop chat client for OpenRouter. It uses project-based YAML configurations and saves conversation logs directly to disk without requiring a separate backend server. You can have multiple chat projects, each with different default models, reasoning levels, system prompts, and OpenRouter keys.
+A local-first desktop chat client for OpenRouter. It uses project-based YAML configurations and saves conversation logs directly to disk without requiring a separate backend server. You can maintain multiple chat projects, each with its own default model, reasoning level, system prompt, and OpenRouter key.
 
 ## Prerequisites
 
@@ -58,6 +58,7 @@ Use the included `Makefile` for common tasks:
 - **Update Project:** Save the currently selected model and reasoning level back to the loaded project's `config.yaml`.
 - **Logging On/Off:** Toggle whether chat turns are saved to a YAML file inside the active project folder.
 - **Logfile Name & Set:** Enabled whenever **Logging** is checked. Displays the active timestamped filename (`log_YYYY-MM-DD_HH-MM-SS.yaml`). Edit the field and click **Set** to switch the target log file before the next interaction is recorded.
+- **Continue Chat & Set:** Filter and select an existing `log*.yaml` file from the active project directory. Clicking **Set** loads the saved conversation into the chat window and history (alongside the project's system prompt) and sets **Logfile Name** to that file so new messages append to it.
 
 ### Chat Modes
 - **Send:** Standard multi-turn chat using the project's system prompt and conversation history.
