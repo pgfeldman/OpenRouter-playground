@@ -8,7 +8,7 @@ const DEFAULTS = {
     projectName: 'new_project',
     modelName: 'google/gemini-3.5-flash-lite',
     embeddingModel: 'openai/text-embedding-3-small',
-    apiKeyFile: '.env',
+    apiKeyFile: 'your_secret_api_key_file.txt',
     logging: true,
     reasoning: 'NONE',
     systemPrompt: 'You are a helpful assistant.'

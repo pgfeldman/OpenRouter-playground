@@ -169,6 +169,87 @@ function syncLogfileControls() {
     }
 }
 
+function isPlainFileName(name: string): boolean {
+    if (!name || name === '.' || name === '..') return false;
+    if (/[/\\]/.test(name)) return false;
+    if (/^[a-zA-Z]:/.test(name)) return false;
+    return true;
+}
+
+function extractApiKey(rawContent: string): string {
+    const lines = rawContent.split(/\r?\n/);
+    for (const line of lines) {
+        const trimmed = line.trim();
+        if (!trimmed || trimmed.startsWith('#')) continue;
+
+        const match = trimmed.match(/^(?:export\s+)?(?:OPENROUTER_API_KEY|VITE_OPENROUTER_API_KEY)\s*=\s*(.+)$/);
+        if (match) {
+            return match[1].trim().replace(/^(['"])(.*)\1$/, '$2').trim();
+        }
+    }
+
+    // Fallback for a file that holds only the raw key string
+    for (const line of lines) {
+        const trimmed = line.trim();
+        if (trimmed && !trimmed.startsWith('#') && !trimmed.includes('=')) {
+            return trimmed.replace(/^(['"])(.*)\1$/, '$2').trim();
+        }
+    }
+    return '';
+}
+
+function showMissingKeyFileDialog(
+    configuredValue: string,
+    dir: string,
+    reason: 'path' | 'missing'
+): void {
+    const dialog = document.createElement('dialog');
+    dialog.style.position = 'fixed';
+    dialog.style.inset = '0';
+    dialog.style.margin = 'auto';
+    dialog.style.height = 'fit-content';
+    dialog.style.maxWidth = '560px';
+    dialog.style.padding = '16px 20px';
+
+    const message = document.createElement('p');
+    if (reason === 'path') {
+        const suggested =
+            configuredValue.split(/[\\/]/).pop()?.replace(/^[a-zA-Z]:/, '') || 'your_secret_api_key_file.txt';
+        message.textContent =
+            `openrouter_api_key_file ("${configuredValue}") should be a filename only, with no folder path. ` +
+            `Put the file in your projects directory below and set openrouter_api_key_file to "${suggested}" in config.yaml:`;
+    } else {
+        message.textContent =
+            `Unable to find "${configuredValue}" in your projects directory. ` +
+            `Put the key file in this directory and make sure openrouter_api_key_file in config.yaml uses only the filename:`;
+    }
+
+    const pathBox = document.createElement('input');
+    pathBox.type = 'text';
+    pathBox.readOnly = true;
+    pathBox.value = dir;
+    pathBox.style.width = '100%';
+    pathBox.style.boxSizing = 'border-box';
+    pathBox.style.marginBottom = '12px';
+
+    const actions = document.createElement('div');
+    actions.style.display = 'flex';
+    actions.style.justifyContent = 'flex-end';
+
+    const okBtn = document.createElement('button');
+    okBtn.type = 'button';
+    okBtn.textContent = 'OK';
+    okBtn.addEventListener('click', () => dialog.close());
+
+    actions.appendChild(okBtn);
+    dialog.append(message, pathBox, actions);
+    dialog.addEventListener('close', () => dialog.remove());
+
+    document.body.appendChild(dialog);
+    dialog.showModal();
+    pathBox.select();
+}
+
 // ---------------------------------------------------------
 // Initialization
 // ---------------------------------------------------------
@@ -246,11 +327,36 @@ projectSelect.addEventListener('change', async () => {
         return;
     }
 
-    const projectDir = `${projectsDir.replace(/\/+$/, '')}/${projectName}`;
+    const cleanProjectsDir = projectsDir.replace(/[\\/]+$/, '');
+    const projectDir = `${cleanProjectsDir}/${projectName}`;
     try {
         const config = new ProjectConfig(projectDir);
         await config.load();
         currentConfig = config;
+
+        // Resolve the project's API key before calling comms.setModel()
+        const rawKeyFile = (config.getApiKeyFile() || '').trim();
+        if (rawKeyFile) {
+            if (!isPlainFileName(rawKeyFile)) {
+                showMissingKeyFileDialog(rawKeyFile, projectsDir, 'path');
+            } else {
+                const keyFilePath = `${cleanProjectsDir}/${rawKeyFile}`;
+                try {
+                    const content = await localFs.readFile(keyFilePath);
+                    const projectKey = extractApiKey(content);
+                    if (projectKey) {
+                        comms.setApiKey(projectKey);
+                    } else {
+                        console.warn(`No API key found inside "${keyFilePath}".`);
+                    }
+                } catch (err) {
+                    console.warn(`Could not read API key file "${keyFilePath}":`, err);
+                    if (!comms.hasApiKey()) {
+                        showMissingKeyFileDialog(rawKeyFile, projectsDir, 'missing');
+                    }
+                }
+            }
+        }
 
         const modelName = config.getModelName();
         comms.setModel(modelName);
