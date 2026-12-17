@@ -6,7 +6,7 @@ import { localFs } from './localFs';
 
 const DEFAULTS = {
     projectName: 'new_project',
-    modelName: 'google/gemini-2.5-flash',
+    modelName: 'google/gemini-3.5-flash-lite',
     embeddingModel: 'openai/text-embedding-3-small',
     apiKeyFile: '.env',
     logging: true,

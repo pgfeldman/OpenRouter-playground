@@ -106,7 +106,7 @@ export class OpenRouterComms {
     summaryLevel: string = SummaryLevels.NONE;
 
     constructor(apiKey: string = '') {
-        console.log("OpenRouterComms.constructor(): trying to set apiKey")
+        // console.log("OpenRouterComms.constructor(): trying to set apiKey")
         if (apiKey.trim()) {
             this.setApiKey(apiKey);
         } else {
@@ -115,7 +115,7 @@ export class OpenRouterComms {
     }
 
     setApiKey(apiKey: string): void {
-        console.log("OpenRouterComms.setApiKey(): ", apiKey.substring(0, 10));
+        // console.log("OpenRouterComms.setApiKey(): ", apiKey.substring(0, 10));
         this.apiKey = apiKey.trim();
         // Recreate or initialize your OpenRouter SDK client here when this.apiKey is non-empty
     }

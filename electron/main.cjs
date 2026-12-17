@@ -16,11 +16,16 @@ function createWindow() {
     const win = new BrowserWindow({
         width: 1200,
         height: 850,
+        title: `OpenRouter Playground v${app.getVersion()}`,
         webPreferences: {
             preload: path.join(__dirname, 'preload.cjs'),
             contextIsolation: true,
             nodeIntegration: false
         }
+    });
+
+    win.on('page-title-updated', (event) => {
+        event.preventDefault();
     });
 
     // Load the built Vite output

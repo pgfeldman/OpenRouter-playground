@@ -148,7 +148,12 @@ export class ProjectConfig {
             reasoning: this.reasoning,
             system_prompt: this.systemPrompt
         };
-        const yamlContent = yaml.dump(data, { lineWidth: -1, noRefs: true });
+        const yamlContent = yaml.dump(data, {
+            lineWidth: -1,
+            noRefs: true,
+            forceQuotes: true,
+            quoteStyle: 'double'
+        });
         await localFs.writeFile(configPath, yamlContent);
     }
 }

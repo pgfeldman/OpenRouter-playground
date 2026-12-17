@@ -85,13 +85,13 @@ const viteApiKey = import.meta.env.VITE_OPENROUTER_API_KEY?.trim() || '';
 const comms = new OpenRouterComms(viteApiKey);
 
 async function resolveDefaultApiKey(): Promise<string> {
-    console.log('main resolveDefaultApiKey()');
+    // console.log('main resolveDefaultApiKey()');
     const fsApi = (window as any).electronFs;
     if (typeof fsApi?.getEnvApiKey === 'function') {
         try {
             const osKey = await fsApi.getEnvApiKey();
             if (typeof osKey === 'string' && osKey.trim()) {
-                console.log('main resolveDefaultApiKey(): oskey = ', osKey.substring(0, 10));
+                // console.log('main resolveDefaultApiKey(): oskey = ', osKey.substring(0, 10));
                 return osKey.trim();
             }
         } catch (err) {
