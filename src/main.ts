@@ -85,11 +85,13 @@ const viteApiKey = import.meta.env.VITE_OPENROUTER_API_KEY?.trim() || '';
 const comms = new OpenRouterComms(viteApiKey);
 
 async function resolveDefaultApiKey(): Promise<string> {
+    console.log('main resolveDefaultApiKey()');
     const fsApi = (window as any).electronFs;
     if (typeof fsApi?.getEnvApiKey === 'function') {
         try {
             const osKey = await fsApi.getEnvApiKey();
             if (typeof osKey === 'string' && osKey.trim()) {
+                console.log('main resolveDefaultApiKey(): oskey = ', osKey.substring(0, 10));
                 return osKey.trim();
             }
         } catch (err) {
@@ -110,8 +112,6 @@ async function initApiKey(): Promise<void> {
         console.warn('No OpenRouter API key found in OS environment or .env. Set a projects folder and load a project with openrouter_api_key_file to configure one.');
     }
 }
-
-initApiKey();
 
 let currentConfig: ProjectConfig | null = null;
 let currentLogger: YamlChatLogger | null = null;
@@ -382,6 +382,11 @@ rawSendBtn.addEventListener('click', async () => {
         return;
     }
 
+    if (!comms.hasApiKey()) {
+        console.error('No API key. Please set your project file so it points to a file containing it.');
+        return;
+    }
+
     chatInput.value = '';
     appendChatBalloon('user', inputText);
 
@@ -471,9 +476,7 @@ async function init() {
     initNewProjectDialog();
     await loadProjectList();
     await initApiKey();
-    if (comms.hasApiKey()) {
-        await loadModelList();
-    }
+    await loadModelList();
 }
 
 init().catch(err => {

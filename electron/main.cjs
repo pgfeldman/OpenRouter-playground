@@ -8,6 +8,10 @@ const BASE_DIR = app.isPackaged
     ? path.dirname(process.env.APPIMAGE || app.getPath('exe'))
     : app.getAppPath();
 
+console.log('process.cwd():', process.cwd());
+console.log('BASE_DIR:', BASE_DIR);
+console.log('PORTABLE_EXECUTABLE_DIR:', process.env.PORTABLE_EXECUTABLE_DIR || '(unset)');
+
 function createWindow() {
     const win = new BrowserWindow({
         width: 1200,
