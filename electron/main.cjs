@@ -38,6 +38,11 @@ function readSettings() {
 }
 
 // --- Filesystem IPC Handlers ---
+ipcMain.handle('get-env-api-key', () => {
+    const key = process.env.OPENROUTER_API_KEY || process.env.VITE_OPENROUTER_API_KEY || '';
+    return key.trim();
+});
+
 ipcMain.handle('fs:read', async (_event, filePath) => {
     const targetPath = path.resolve(BASE_DIR, filePath);
     if (!fs.existsSync(targetPath)) {

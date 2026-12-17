@@ -7,5 +7,6 @@ contextBridge.exposeInMainWorld('electronFs', {
     getHomeDir: () => ipcRenderer.invoke('fs:getHomeDir'),
     selectDirectory: (defaultPath) => ipcRenderer.invoke('fs:selectDir', defaultPath),
     getSetting: (key) => ipcRenderer.invoke('settings:get', key),
-    setSetting: (key, value) => ipcRenderer.invoke('settings:set', key, value)
+    setSetting: (key, value) => ipcRenderer.invoke('settings:set', key, value),
+    getEnvApiKey: () => ipcRenderer.invoke('get-env-api-key')
 });

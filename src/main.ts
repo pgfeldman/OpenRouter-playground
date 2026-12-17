@@ -41,7 +41,17 @@ function appendDebug(level: 'log' | 'warn' | 'error', args: unknown[]) {
     const line = document.createElement('div');
     line.className = `log-line log-${level}`;
     line.textContent = args
-        .map(arg => (typeof arg === 'object' ? JSON.stringify(arg, null, 2) : String(arg)))
+        .map(arg => {
+            if (arg instanceof Error) return arg.stack || arg.message;
+            if (typeof arg === 'object' && arg !== null) {
+                try {
+                    return JSON.stringify(arg, null, 2);
+                } catch {
+                    return String(arg);
+                }
+            }
+            return String(arg);
+        })
         .join(' ');
     debugConsole.appendChild(line);
     debugConsole.scrollTop = debugConsole.scrollHeight;
@@ -71,12 +81,38 @@ clearDebugBtn.addEventListener('click', () => {
 // ---------------------------------------------------------
 // Application State
 // ---------------------------------------------------------
-const apiKey = import.meta.env.VITE_OPENROUTER_API_KEY;
-if (!apiKey) {
-    console.error('Missing VITE_OPENROUTER_API_KEY in .env file.');
+const viteApiKey = import.meta.env.VITE_OPENROUTER_API_KEY?.trim() || '';
+const comms = new OpenRouterComms(viteApiKey);
+
+async function resolveDefaultApiKey(): Promise<string> {
+    const fsApi = (window as any).electronFs;
+    if (typeof fsApi?.getEnvApiKey === 'function') {
+        try {
+            const osKey = await fsApi.getEnvApiKey();
+            if (typeof osKey === 'string' && osKey.trim()) {
+                return osKey.trim();
+            }
+        } catch (err) {
+            console.warn('Failed to read OpenRouter API key from OS environment:', err);
+        }
+    }
+
+    return viteApiKey;
 }
 
-const comms = new OpenRouterComms(apiKey || '');
+async function initApiKey(): Promise<void> {
+    const resolvedKey = await resolveDefaultApiKey();
+    if (resolvedKey) {
+        if (resolvedKey !== viteApiKey) {
+            comms.setApiKey(resolvedKey);
+        }
+    } else {
+        console.warn('No OpenRouter API key found in OS environment or .env. Set a projects folder and load a project with openrouter_api_key_file to configure one.');
+    }
+}
+
+initApiKey();
+
 let currentConfig: ProjectConfig | null = null;
 let currentLogger: YamlChatLogger | null = null;
 let chatHistory: any[] = [];
@@ -136,6 +172,7 @@ function syncLogfileControls() {
 // ---------------------------------------------------------
 // Initialization
 // ---------------------------------------------------------
+
 async function loadProjectList() {
     if (!projectsDir) return;
     projectsDirDisplay.textContent = projectsDir;
@@ -230,6 +267,7 @@ projectSelect.addEventListener('change', async () => {
         // Reset chat UI and history with the project's system prompt
         chatMessages.innerHTML = '';
         chatHistory = [];
+        prefillBuffer = '';
         const sysPrompt = config.getSystemPrompt().trim();
         if (sysPrompt) {
             chatHistory.push(new ChatUnit(sysPrompt, ChatRoles.SYSTEM).toDict());
@@ -237,7 +275,7 @@ projectSelect.addEventListener('change', async () => {
         }
 
         currentLogger = new YamlChatLogger(projectDir);
-        syncLogfileControls()
+        syncLogfileControls();
         await populateContinueChatList();
         console.log(`Loaded project "${config.getProjectName()}" | Model: ${modelName} | Logging: ${config.isLogging()}`);
     } catch (err) {
@@ -299,6 +337,10 @@ sendBtn.addEventListener('click', async () => {
 
     if (!comms.getModelName()) {
         console.error('No model selected. Load a project or choose a model first.');
+        return;
+    }
+    if (!comms.hasApiKey()) {
+        console.error('No OpenRouter API key configured. Set OPENROUTER_API_KEY or configure a key file.');
         return;
     }
 
@@ -428,7 +470,8 @@ async function init() {
     populateReasoningLevels();
     initNewProjectDialog();
     await loadProjectList();
-    if (apiKey) {
+    await initApiKey();
+    if (comms.hasApiKey()) {
         await loadModelList();
     }
 }

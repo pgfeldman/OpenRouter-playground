@@ -95,7 +95,7 @@ export class ChatUnit {
 }
 
 export class OpenRouterComms {
-    apiKey: string;
+    apiKey: string = '';
     client: OpenRouter | null = null;
     modelName: string = "";
 
@@ -105,13 +105,21 @@ export class OpenRouterComms {
     reasoningLevel: string = ReasoningLevels.LOW;
     summaryLevel: string = SummaryLevels.NONE;
 
-    constructor(apiKey: string) {
-        // In the browser context, we accept the key via constructor
-        // rather than reading process.env directly.
-        this.apiKey = apiKey;
-        if (!this.apiKey) {
-            throw new Error("CRITICAL ERROR: OpenRouter API key not provided.");
+    constructor(apiKey: string = '') {
+        if (apiKey.trim()) {
+            this.setApiKey(apiKey);
+        } else {
+            console.warn('OpenRouterComms initialized without an API key.');
         }
+    }
+
+    setApiKey(apiKey: string): void {
+        this.apiKey = apiKey.trim();
+        // Recreate or initialize your OpenRouter SDK client here when this.apiKey is non-empty
+    }
+
+    hasApiKey(): boolean {
+        return this.apiKey.length > 0;
     }
 
     setParameters(params: Partial<Pick<OpenRouterComms, 'temperature' | 'topP' | 'reasoningLevel' | 'summaryLevel'>>): void {

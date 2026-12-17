@@ -1,6 +1,6 @@
 {
   "name": "openrouter-playground",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Local-first OpenRouter desktop chat client",
   "desktopName": "openrouter-playground.desktop",
   "main": "electron/main.cjs",
