@@ -1,5 +1,6 @@
 # OpenRouter Playground
 
+A local-first desktop chat client for OpenRouter ([sign up here](https://openrouter.ai/sign-up)). It uses project-based YAML configurations and saves conversation logs directly to disk without requiring a separate backend server. You can maintain multiple chat projects, each with its own default model, reasoning level, system prompt, and OpenRouter key.
 
 ![Application screenshot](data/screenshot.png)
 
@@ -70,7 +71,7 @@ chmod +x ~/OpenRouterProjects/"OpenRouter Playground-v1.0.4.AppImage"
 
 When the app opens, click **Set Projects Folder** and choose your `OpenRouterProjects` directory. You can then select an existing project from the dropdown or click **New Project** to create one.
 
-A local-first desktop chat client for OpenRouter ([sign up here](https://openrouter.ai/sign-up)). It uses project-based YAML configurations and saves conversation logs directly to disk without requiring a separate backend server. You can maintain multiple chat projects, each with its own default model, reasoning level, system prompt, and OpenRouter key.
+
 
 # For Developers
 
