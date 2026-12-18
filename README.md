@@ -1,16 +1,72 @@
 # OpenRouter Playground
 
-## Download and First Launch
+
+![Application screenshot](data/screenshot.png)
+
+## Setup and First Launch
 
 Prebuilt binaries for Linux, Windows, and macOS are available on the [GitHub Releases](https://github.com/pgfeldman/openrouter-playground/releases/latest) page.
 
 Because the release builds are not signed with paid Apple or Windows developer certificates, your operating system may display a security prompt the first time you open the app:
 
-- **Linux (`.AppImage`):** Mark the file as executable before running it by opening a terminal in your download folder and running `chmod +x "OpenRouter Playground-1.0.0.AppImage"` (or enable **Allow executing file as program** in the file's properties).
-- **Windows (`.exe`):** If Windows SmartScreen displays "Windows protected your PC," click **More info** and then **Run anyway**.
-- **macOS (`.dmg`):** Open the `.dmg` and drag **OpenRouter Playground** into your **Applications** folder. If macOS Gatekeeper blocks the app from opening, right-click (or Control-click) the app in **Applications** and select **Open**, or open **System Settings > Privacy & Security** and click **Open Anyway**.
+### 1. Creat your OpenRouterPlayground Folder.
 
-![Application screenshot](data/screenshot.png)
+Create one dedicated folder for your projects, the app executable, and your API key file. Keep this folder outside any Git repository, and consider placing it outside cloud-synced folders such as OneDrive or iCloud if you do not want your API key synced off your machine.
+
+### 2. Add Your Secrets File
+
+Create a plain-text file directly inside your projects directory (for example `your_secret_api_key_file.txt`, the default used by **New Project**). Add your OpenRouter key using either supported variable name:
+
+```text
+OPENROUTER_API_KEY=sk-or-v1-your-key-here
+```
+
+```text
+VITE_OPENROUTER_API_KEY=sk-or-v1-your-key-here
+```
+
+In each project's `config.yaml`, set `openrouter_api_key_file` to the filename only, with no folder path:
+
+```yaml
+openrouter_api_key_file: "your_secret_api_key_file.txt"
+```
+
+If you prefer not to store a file in the projects directory, you can set `OPENROUTER_API_KEY` or `VITE_OPENROUTER_API_KEY` as an OS environment variable instead.
+
+### 3. Platform Instructions
+
+#### Windows
+
+* **Projects directory:** Create `C:\Users\<YourName>\OpenRouterProjects`. Avoid `C:\Program Files`, since the folder needs to be writable, and keep it outside OneDrive if you want the key file to stay local.
+* **Place the files:** Move `OpenRouter Playground v1.0.4.exe` and your secrets file into `C:\Users\<YourName>\OpenRouterProjects`.
+* **First-launch security:** Windows Defender SmartScreen typically displays a **Windows protected your PC** prompt for unsigned executables. Click **More info**, then click **Run anyway**. If the file stays blocked, right-click the `.exe`, open **Properties**, check **Unblock** (if shown on the **General** tab), and click **OK**.
+
+#### macOS (Apple Silicon)
+
+* **Projects directory:** Create `~/OpenRouterProjects` (for example `/Users/<YourName>/OpenRouterProjects`).
+* **Place the files:** Open `OpenRouter Playground-v1.0.4-arm64.dmg` and drag `OpenRouter Playground.app` into `~/OpenRouterProjects` (or into `/Applications` if you prefer). Put your secrets file in `~/OpenRouterProjects`.
+* **First-launch security:** macOS Gatekeeper typically blocks unsigned or unnotarized apps on first launch. Open the app once, dismiss the warning, then go to **System Settings > Privacy & Security**, scroll to the **Security** section, and click **Open Anyway**. (On older macOS versions, Control-clicking the app and choosing **Open** also works.) If macOS still refuses to launch it or says the app is damaged, remove the quarantine attribute in Terminal:
+
+```bash
+xattr -cr ~/OpenRouterProjects/"OpenRouter Playground.app"
+```
+
+#### Linux
+
+* **Projects directory:** Create `~/OpenRouterProjects` (for example `/home/<YourName>/OpenRouterProjects`).
+* **Place the files:** Move `OpenRouter Playground-v1.0.4.AppImage` and your secrets file into `~/OpenRouterProjects`.
+* **First-launch security:** Downloaded files usually do not have execute permission enabled. Grant it in your file manager (**Properties > Permissions > Allow executing file as program**) or from Terminal, then launch the app:
+
+```bash
+chmod +x ~/OpenRouterProjects/"OpenRouter Playground-v1.0.4.AppImage"
+~/OpenRouterProjects/"OpenRouter Playground-v1.0.4.AppImage"
+```
+
+* **If the AppImage fails to start:** Some recent Ubuntu and Debian releases require `libfuse2` (or `libfuse2t64`) to run AppImages directly. You can install the matching package for your distribution, or launch with `--appimage-extract-and-run`. If Electron reports a sandbox error, add `--no-sandbox`.
+
+### 4. Select the Projects Folder
+
+When the app opens, click **Set Projects Folder** and choose your `OpenRouterProjects` directory. You can then select an existing project from the dropdown or click **New Project** to create one.
 
 A local-first desktop chat client for OpenRouter ([sign up here](https://openrouter.ai/sign-up)). It uses project-based YAML configurations and saves conversation logs directly to disk without requiring a separate backend server. You can maintain multiple chat projects, each with its own default model, reasoning level, system prompt, and OpenRouter key.
 
