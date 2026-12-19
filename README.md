@@ -1,6 +1,6 @@
 # OpenRouter Playground
 
-A local-first desktop chat client for OpenRouter ([sign up here](https://openrouter.ai/sign-up)). It uses project-based YAML configurations and saves conversation logs directly to disk without requiring a separate backend server. You can maintain multiple chat projects, each with its own default model, reasoning level, system prompt, and OpenRouter key.
+A local-first desktop chat client for OpenRouter ([sign up here](https://openrouter.ai/sign-up)). Unlike the OpenAI, Anthropic, Google, Meta, and X, Openrouter let's you use any of their hundreds of models, and has a [Zero Data Retention Policy](https://openrouter.ai/docs/guides/features/zdr). Don't want your data being used for... whatever? OpenRouter is arguably a better way to go. It uses project-based YAML configurations and saves conversation logs directly to disk without requiring a separate backend server. You can maintain multiple chat projects, each with its own default model, reasoning level, system prompt, and OpenRouter key.
 
 ![Application screenshot](data/screenshot.png)
 
