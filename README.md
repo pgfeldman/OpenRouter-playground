@@ -70,8 +70,6 @@ chmod +x ~/OpenRouterProjects/"OpenRouter Playground-v1.0.4.AppImage"
 ~/OpenRouterProjects/"OpenRouter Playground-v1.0.4.AppImage"
 ```
 
-* **If the AppImage fails to start:** Some recent Ubuntu and Debian releases require `libfuse2` (or `libfuse2t64`) to run AppImages directly. You can install the matching package for your distribution, or launch with `--appimage-extract-and-run`. If Electron reports a sandbox error, add `--no-sandbox`.
-
 ### 4. Select the Projects Folder
 
 When the app opens, click **Set Projects Folder** and choose your `OpenRouterProjects` directory. You can then select an existing project from the dropdown or click **New Project** to create one.
