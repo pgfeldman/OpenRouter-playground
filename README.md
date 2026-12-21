@@ -57,7 +57,12 @@ xattr -cr ~/OpenRouterProjects/"OpenRouter Playground.app"
 #### Linux
 
 * **Projects directory:** Create `~/OpenRouterProjects` (for example `/home/<YourName>/OpenRouterProjects`).
-* **Place the files:** Move `OpenRouter Playground-v1.0.4.AppImage` and your secrets file into `~/OpenRouterProjects`.
+   * **Place the files:** Move `OpenRouter Playground-v1.0.4.AppImage` and your secrets file into `~/OpenRouterProjects`.
+* **FUSE requirements:** You may need to install the libfuse version 2 library on your system to run Electron apps. Check your Distro for the correct packages to install. For Ubuntu (>= 24.04) & Debian (>= 13) run the following: 
+```bash
+sudo add-apt-repository universe
+sudo apt install libfuse2t64
+```
 * **First-launch security:** Downloaded files usually do not have execute permission enabled. Grant it in your file manager (**Properties > Permissions > Allow executing file as program**) or from Terminal, then launch the app:
 
 ```bash
