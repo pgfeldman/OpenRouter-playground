@@ -1,0 +1,306 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>How to Use This App</title>
+    <link rel="stylesheet" href="help.css">
+</head>
+<body id="top">
+<main>
+    <header class="page-header">
+        <h1>How to Use OpenRouter Playground</h1>
+        <p class="subtitle">Folder setup, secrets files, project configuration, and interface controls.</p>
+    </header>
+
+    <nav class="toc" aria-label="On this page">
+        <strong>Contents</strong>
+        <ul>
+            <li><a href="#quick-start">Quick Start</a></li>
+            <li><a href="#folder-layout">Folder Layout</a></li>
+            <li><a href="#secrets-files">Secrets Files</a></li>
+            <li><a href="#config-yaml">Project Config</a></li>
+            <li><a href="#controls">Controls and Buttons</a></li>
+            <li><a href="#troubleshooting">Troubleshooting</a></li>
+        </ul>
+    </nav>
+
+    <section id="quick-start">
+        <h2>Quick Start</h2>
+        <ol>
+            <li>Create an <code>OpenRouterPlayground</code> folder outside any Git repository.</li>
+            <li>Move the executable into <code>OpenRouterPlayground</code> and add one or more plain-text secrets files (such as <code>your_secret_api_key_file.txt</code>) directly inside that folder.</li>
+            <li>Launch the app.</li>
+            <li>Click <span class="ui-label">Set Projects Folder</span> and select <code>OpenRouterPlayground</code>.</li>
+            <li>Click <span class="ui-label">New Project</span> to create your first project subfolder, or choose an existing subfolder from the <strong>LOAD PROJECT</strong> dropdown.</li>
+            <li>Check <strong>CHANGE MODEL</strong>, <strong>REASONING LEVEL</strong>, and <strong>Logging On/Off</strong>, then type a prompt and click <span class="ui-label">Send</span>.</li>
+        </ol>
+    </section>
+
+    <section id="folder-layout">
+        <h2>Folder Layout</h2>
+        <p>
+            A single top-level <code>OpenRouterPlayground</code> folder works well on Windows, macOS, and Linux.
+            Keep the application executable, your secrets files, and every project subfolder inside this folder.
+        </p>
+
+        <pre class="tree"><code>OpenRouterPlayground/
+  OpenRouter Playground &lt;version&gt;.exe       (Windows)
+  OpenRouter Playground-&lt;version&gt;.AppImage  (Linux)
+  OpenRouter Playground.app                 (macOS, optional location)
+  your_secret_api_key_file.txt              (default secrets file)
+  work_api_key.txt                          (optional second secrets file)
+  client_b_key.txt                          (optional third secrets file)
+  project_one/
+    config.yaml
+    (saved YAML chat logs)
+  project_two/
+    config.yaml
+    (saved YAML chat logs)</code></pre>
+
+        <ul>
+            <li><strong>Root folder:</strong> Place the executable directly in <code>OpenRouterPlayground</code> and run it from there. On macOS you can keep <code>OpenRouter Playground.app</code> in <code>OpenRouterPlayground</code> or drag it into <code>/Applications</code>.</li>
+            <li><strong>Secrets files:</strong> Store all API key files directly in <code>OpenRouterPlayground</code>, not inside individual project subfolders. You can keep multiple secrets files side by side.</li>
+            <li><strong>Project subfolders:</strong> Every project is a direct subfolder inside <code>OpenRouterPlayground</code> and holds its own <code>config.yaml</code> file and saved chat logs.</li>
+        </ul>
+
+        <div class="warning">
+            <p><strong>Keep keys out of Git and shared folders:</strong> Put <code>OpenRouterPlayground</code> outside any Git repository so your secrets files are not committed by accident. If you do not want API keys synced to the cloud, keep the folder outside OneDrive, Dropbox, or iCloud Drive.</p>
+        </div>
+    </section>
+
+    <section id="secrets-files">
+        <h2>Secrets Files and Multiple API Keys</h2>
+        <p>
+            OpenRouter Playground can work with multiple secrets files inside the same <code>OpenRouterPlayground</code> folder.
+            For example, you might keep separate files for personal experiments, work projects, or separate billing limits,
+            and point each project to its own file in <code>config.yaml</code>.
+        </p>
+
+        <h3>Supported file formats</h3>
+        <p>Each secrets file is a plain-text file. You can use any of these formats inside it:</p>
+        <pre><code>OPENROUTER_API_KEY=sk-or-v1-your-key-here</code></pre>
+        <pre><code>VITE_OPENROUTER_API_KEY=sk-or-v1-your-key-here</code></pre>
+        <pre><code>sk-or-v1-your-key-here</code></pre>
+
+        <h3>Naming rules</h3>
+        <ul>
+            <li><strong>Filename only in <code>config.yaml</code>:</strong> Set <code>openrouter_api_key_file</code> to just the filename (such as <code>"work_api_key.txt"</code>), with no folder paths, slashes, or drive letters. That keeps the same project folder portable across Windows, Linux, and macOS.</li>
+            <li><strong>Default filename:</strong> New projects default to <code>your_secret_api_key_file.txt</code>. Using a <code>.txt</code> extension avoids hidden-file quirks and prevents editors like Notepad from quietly renaming <code>.env</code> to <code>.env.txt</code>.</li>
+            <li><strong>Optional OS environment variable:</strong> At startup, the app also checks the <code>OPENROUTER_API_KEY</code> and <code>VITE_OPENROUTER_API_KEY</code> environment variables if you prefer not to keep a file on disk.</li>
+        </ul>
+    </section>
+
+    <section id="config-yaml">
+        <h2>Project Configuration (<code>config.yaml</code>)</h2>
+        <p>
+            Each project subfolder contains a <code>config.yaml</code> file. Keep text values in double quotes
+            and leave <code>logging</code> as an unquoted boolean (<code>true</code> or <code>false</code>).
+        </p>
+
+        <pre><code>project_name: "my_project"
+model_name: "google/gemini-2.5-flash"
+embedding_model: "openai/text-embedding-3-small"
+openrouter_api_key_file: "your_secret_api_key_file.txt"
+logging: true
+reasoning: "NONE"
+system_prompt: "You are a helpful assistant."</code></pre>
+
+        <div class="table-wrap">
+            <table>
+                <thead>
+                <tr>
+                    <th>Field</th>
+                    <th>Purpose</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr>
+                    <td><code>project_name</code></td>
+                    <td>Display name for the project. Matches its subfolder name when created with <span class="ui-label">New Project</span>.</td>
+                </tr>
+                <tr>
+                    <td><code>model_name</code></td>
+                    <td>Default OpenRouter model ID selected when the project loads.</td>
+                </tr>
+                <tr>
+                    <td><code>embedding_model</code></td>
+                    <td>Embedding model ID stored for the project.</td>
+                </tr>
+                <tr>
+                    <td><code>openrouter_api_key_file</code></td>
+                    <td>Filename only (no path) of the secrets file in <code>OpenRouterPlayground</code> that this project uses.</td>
+                </tr>
+                <tr>
+                    <td><code>logging</code></td>
+                    <td>Unquoted boolean (<code>true</code> or <code>false</code>) controlling whether conversations are saved to YAML logs inside the project subfolder.</td>
+                </tr>
+                <tr>
+                    <td><code>reasoning</code></td>
+                    <td>Reasoning level key (for example <code>"NONE"</code> or <code>"LOW"</code>).</td>
+                </tr>
+                <tr>
+                    <td><code>system_prompt</code></td>
+                    <td>System instructions loaded into the conversation whenever you select the project.</td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <section id="controls">
+        <h2>Controls and Buttons</h2>
+        <p>For a numbered visual map of the main window, open <span class="ui-label">Help &gt; Navigation</span> from the menu bar.</p>
+
+        <h3>Projects and Configuration</h3>
+        <div class="table-wrap">
+            <table>
+                <thead>
+                <tr>
+                    <th>Control</th>
+                    <th>What it does</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr>
+                    <td><span class="ui-label">New Project</span></td>
+                    <td>Opens the New Project dialog to create a subfolder and write its <code>config.yaml</code>. Fields include project name, model name, embedding model, API key filename, reasoning level, logging checkbox, and system prompt. Project names cannot contain slashes or relative dots (<code>.</code> or <code>..</code>).</td>
+                </tr>
+                <tr>
+                    <td><span class="ui-label">Set Projects Folder</span></td>
+                    <td>Opens your system folder picker so you can select <code>OpenRouterPlayground</code>. The active folder path appears directly beneath this button, and the app scans its subfolders to populate <strong>LOAD PROJECT</strong>.</td>
+                </tr>
+                <tr>
+                    <td><strong>LOAD PROJECT</strong> dropdown</td>
+                    <td>Shows <code>-- Select a project --</code> until you choose a project subfolder. Loading a project reads <code>config.yaml</code>, checks and loads its secrets file from <code>OpenRouterPlayground</code>, updates the model, reasoning, and logging controls, resets the chat with the project's system prompt, and refreshes the saved chat list.</td>
+                </tr>
+                <tr>
+                    <td><span class="ui-label">Update Project</span></td>
+                    <td>Saves the active project's current settings back to its <code>config.yaml</code> file.</td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <h3>New Project Dialog Buttons</h3>
+        <ul>
+            <li><strong>Cancel:</strong> Closes the dialog without creating a subfolder or saving anything.</li>
+            <li><strong>Submit / Create button:</strong> Checks that the project name is valid and unused, writes <code>config.yaml</code> inside the new subfolder, closes the dialog, and loads the new project.</li>
+        </ul>
+
+        <h3>Logs, Model, and Reasoning</h3>
+        <div class="table-wrap">
+            <table>
+                <thead>
+                <tr>
+                    <th>Control</th>
+                    <th>What it does</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr>
+                    <td><strong>LOGFILE NAME</strong> and <span class="ui-label">Set</span></td>
+                    <td>Sets the YAML filename used when logging the current conversation (placeholder: <code>log_YYYY-MM-DD.yaml</code>). Enter a name and click <span class="ui-label">Set</span> to apply it.</td>
+                </tr>
+                <tr>
+                    <td><strong>CONTINUE CHAT</strong> and <span class="ui-label">Set</span></td>
+                    <td>Lets you choose a saved YAML chat log from the active project subfolder (placeholder: <code>Select a log file...</code>). Pick a previous log file and click <span class="ui-label">Set</span> to continue that conversation.</td>
+                </tr>
+                <tr>
+                    <td><strong>CHANGE MODEL</strong> combobox</td>
+                    <td>Searchable list of available OpenRouter models (placeholder: <code>Type to filter models...</code>). The model list loads at startup even before an API key is configured.</td>
+                </tr>
+                <tr>
+                    <td><strong>REASONING LEVEL</strong> dropdown</td>
+                    <td>Sets the reasoning level sent with requests using the options defined by the app (for example <code>LOW</code>).</td>
+                </tr>
+                <tr>
+                    <td><strong>Logging On/Off</strong> checkbox</td>
+                    <td>Turns YAML chat logging on or off for the active project. Saved logs live inside that project's subfolder.</td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <h3>Chat Area and Sending Messages</h3>
+        <div class="table-wrap">
+            <table>
+                <thead>
+                <tr>
+                    <th>Control</th>
+                    <th>What it does</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr>
+                    <td><strong>Conversation pane</strong></td>
+                    <td>Scrollable upper panel on the right that displays the active chat transcript.</td>
+                </tr>
+                <tr>
+                    <td><strong>Message input box</strong></td>
+                    <td>Multiline text area for typing your prompt (placeholder: <code>Type your message...</code>). Drag the bottom-right corner handle to resize it.</td>
+                </tr>
+                <tr>
+                    <td><span class="ui-label">Send</span></td>
+                    <td>Highlighted blue button that sends your prompt using the active chat history, system prompt, selected model, and reasoning setting. Requires an active API key.</td>
+                </tr>
+                <tr>
+                    <td><span class="ui-label">Prefill</span></td>
+                    <td>Secondary button below <span class="ui-label">Send</span> for working with the prefill buffer rather than a standard chat turn.</td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <h3>Debug Console</h3>
+        <div class="table-wrap">
+            <table>
+                <thead>
+                <tr>
+                    <th>Control</th>
+                    <th>What it does</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr>
+                    <td><strong>DEBUG CONSOLE</strong> output</td>
+                    <td>Bottom panel showing startup status lines (such as loaded project and model counts), missing API key warnings, and error messages from loading projects or sending requests.</td>
+                </tr>
+                <tr>
+                    <td><span class="ui-label">Clear</span></td>
+                    <td>Clears the messages currently shown in the <strong>DEBUG CONSOLE</strong> panel.</td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <h3>Application Menu Bar</h3>
+        <ul>
+            <li><span class="ui-label">File</span>: Standard file and quit commands.</li>
+            <li><span class="ui-label">Edit</span>: Standard Cut, Copy, Paste, and Select All shortcuts.</li>
+            <li><span class="ui-label">View</span>: Reload, zoom, and Developer Tools.</li>
+            <li><span class="ui-label">Window</span>: Standard window management commands.</li>
+            <li><span class="ui-label">Help &gt; How to Use</span>: Opens this guide in its own scrollable window so you can keep it open beside the main app.</li>
+            <li><span class="ui-label">Help &gt; Navigation</span>: Opens a visual map of the main window with numbered callouts.</li>
+            <li><span class="ui-label">Help &gt; About OpenRouter Playground</span>: Opens the About window displaying the installed app version.</li>
+        </ul>
+    </section>
+
+    <section id="troubleshooting">
+        <h2>Troubleshooting</h2>
+        <ul>
+            <li><strong>Popup says <code>openrouter_api_key_file</code> should be a filename only:</strong> Open that project's <code>config.yaml</code>, remove any directory path or drive letter so only the filename remains, and move the key file directly into <code>OpenRouterPlayground</code>.</li>
+            <li><strong>Popup says the key file cannot be found:</strong> Confirm the file sits directly in <code>OpenRouterPlayground</code> (not inside a project subfolder). Check spelling, case sensitivity (important on Linux), and hidden extensions such as <code>.txt</code> appended by a text editor.</li>
+            <li><strong>Startup warning about no OpenRouter API key:</strong> Expected in the <strong>DEBUG CONSOLE</strong> on a fresh setup with no OS environment variable set. Click <span class="ui-label">Set Projects Folder</span> and load a project whose <code>config.yaml</code> points to a valid secrets file.</li>
+            <li><strong>Switching between projects that use different keys:</strong> Give every project an explicit <code>openrouter_api_key_file</code> entry in <code>config.yaml</code> so loading a project updates to the intended key file.</li>
+            <li><strong>Inspecting error messages:</strong> Check the <strong>DEBUG CONSOLE</strong> at the bottom of the window first (click <span class="ui-label">Clear</span> to start fresh). For deeper diagnostics, open Developer Tools from the <span class="ui-label">View</span> menu and check the Console tab.</li>
+        </ul>
+    </section>
+
+    <footer class="page-footer">
+        <p>Use <span class="ui-label">Help &gt; About OpenRouter Playground</span> in the menu bar to check your installed version.</p>
+        <a class="back-to-top" href="#top">Back to top</a>
+    </footer>
+</main>
+</body>
+</html>

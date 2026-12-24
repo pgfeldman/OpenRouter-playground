@@ -1,4 +1,4 @@
-const { app, BrowserWindow, ipcMain, dialog } = require('electron');
+const { app, BrowserWindow, Menu, shell, ipcMain, dialog } = require('electron');
 const path = require('path');
 const fs = require('fs');
 
@@ -11,6 +11,114 @@ const BASE_DIR = app.isPackaged
 console.log('process.cwd():', process.cwd());
 console.log('BASE_DIR:', BASE_DIR);
 console.log('PORTABLE_EXECUTABLE_DIR:', process.env.PORTABLE_EXECUTABLE_DIR || '(unset)');
+
+const helpWindows = new Map();
+
+function openHelpWindow(pageKey, title, fileName, query = {}) {
+    const existing = helpWindows.get(pageKey);
+    if (existing && !existing.isDestroyed()) {
+        if (existing.isMinimized()) existing.restore();
+        existing.focus();
+        return;
+    }
+
+    const win = new BrowserWindow({
+        width: pageKey === 'about' ? 480 : pageKey === 'navigation' ? 980 : 760,
+        height: pageKey === 'about' ? 420 : pageKey === 'navigation' ? 760 : 680,
+        minWidth: 360,
+        minHeight: 300,
+        title,
+        autoHideMenuBar: true,
+        webPreferences: {
+            contextIsolation: true,
+            nodeIntegration: false
+        }
+    });
+
+    win.on('page-title-updated', (event) => {
+        event.preventDefault();
+    });
+
+    const openExternalIfWeb = (url) => {
+        try {
+            const parsed = new URL(url);
+            if (parsed.protocol === 'https:' || parsed.protocol === 'http:') {
+                shell.openExternal(url);
+                return true;
+            }
+        } catch {
+            // Ignore malformed URLs
+        }
+        return false;
+    };
+
+    win.webContents.setWindowOpenHandler(({ url }) => {
+        openExternalIfWeb(url);
+        return { action: 'deny' };
+    });
+
+    win.webContents.on('will-navigate', (event, url) => {
+        if (openExternalIfWeb(url)) {
+            event.preventDefault();
+        }
+    });
+
+    win.on('closed', () => {
+        helpWindows.delete(pageKey);
+    });
+
+    const filePath = path.join(__dirname, '../dist/help', fileName);
+    const loadOptions = Object.keys(query).length > 0 ? { query } : undefined;
+    win.loadFile(filePath, loadOptions);
+
+    helpWindows.set(pageKey, win);
+}
+
+function buildAppMenu() {
+    const isMac = process.platform === 'darwin';
+
+    const template = [
+        ...(isMac ? [{ role: 'appMenu' }] : []),
+        { role: 'fileMenu' },
+        { role: 'editMenu' },
+        { role: 'viewMenu' },
+        { role: 'windowMenu' },
+        {
+            role: 'help',
+            submenu: [
+                {
+                    label: 'How to Use',
+                    click: () => openHelpWindow(
+                        'how-to-use',
+                        'How to Use OpenRouter Playground',
+                        'how-to-use.html'
+                    )
+                },
+                { type: 'separator' },
+                {
+                    label: 'Navigation',
+                    click: () => openHelpWindow(
+                        'navigation',
+                        'Navigation - OpenRouter Playground',
+                        'navigation.html'
+                    )
+                },
+                { type: 'separator' },
+                {
+                    label: 'About OpenRouter Playground',
+                    click: () => openHelpWindow(
+                        'about',
+                        `About OpenRouter Playground v${app.getVersion()}`,
+                        'about.html',
+                        { version: app.getVersion() }
+                    )
+                }
+            ]
+        }
+    ];
+
+    Menu.setApplicationMenu(Menu.buildFromTemplate(template));
+}
 
 function createWindow() {
     const win = new BrowserWindow({
@@ -110,7 +218,10 @@ ipcMain.handle('settings:set', (_event, key, value) => {
     fs.writeFileSync(settingsPath, JSON.stringify(settings, null, 2), 'utf-8');
 });
 
-app.whenReady().then(createWindow);
+app.whenReady().then(() => {
+    buildAppMenu();
+    createWindow();
+});
 
 app.on('window-all-closed', () => {
     if (process.platform !== 'darwin') app.quit();

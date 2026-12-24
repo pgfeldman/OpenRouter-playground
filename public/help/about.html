@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <title>About OpenRouter Playground</title>
+    <link rel="stylesheet" href="help.css">
+</head>
+<body>
+<main>
+    <h1>Why this app?</h1>
+
+    <p>I built this app for a couple of reasons. First, there are a <b>lot</b> of models to choose from these days.
+        Second, I don't like being locked in to one provider. Google, OpenAi, Anthropic, all have their strengths
+        and weaknesses, and I don't want to be paying a monthly fee. Just let me pay for the tokens.</p>
+
+    <p><a href="https://openrouter.ai/">OpenRouter</a> has solved that problem, at least for me. There are, as of
+        this writing, more than 400 models to use, and this app is designed to let you work with all of them. To
+        use, you need an account with OpenRouter and pre-pay for some tokens. And tokens are <i>cheap</i>. I'f
+        you're not running agents, it is hard to spend more than a few $USD/month. </p>
+
+    <p>The other issue that I wanted to address was my inability to keep my chats <i>outside of the model provider</i>.
+        I may want to have a particular prompt that works for some things, but most platforms want you to use the same system prompt for all
+        interactions.<p>
+    <p>Instead, the way OpenRouterPlayground works is that each <i>project</i> is a directory that contains a
+    configuration
+        file (system prompt, model, pointer to secrets file, etc). That directory contains all the conversations
+        with that model/system prompt that you choose to save. And if you want to continue a conversation, just load
+    it in.</p>
+
+    <p>As much as possible is made to work on what's in the folder. There is no database. Change the folder name?
+        Fine. Change the log file? Also fine, as long as it begins with "log_" and ends with ".yaml." Little or
+        nothing is logged by OpenRouter. You can read their <a
+                href="https://openrouter.ai/docs/guides/features/zdr">Zero Data Retention policy here</a>.</p>
+
+    <p>At this point, the app doesn't allow you to paste images, mostly because it's not a thing I do tat often, an
+        I'm happy to use a model directly for that. On the other hand, this app does let you <i>Prefill</i> rather
+        than chatting. With prefill, you can start a sentence, and the model will pick up where you stop. It's an
+        interaction format that dates back to the time before chatbots, when these things were simply Large Language
+    Models, without being able to follow instructions. Try it some time! It's very interesting if you are trying to
+        write somethign and are stuck.</p>
+
+    <p>If there is something that you don't see and would like to add, the project is on GitHub <a href =
+                                                                                                           "https://github.com/pgfeldman/OpenRouter-playground">here</a>.</p>
+
+    <p>Thanks for using! If you have any questions, feel free to reach out at
+        <a href="mailto:phil@philfeldman.com">phil@philfeldman.com</a></p>
+</main>
+<script>
+    const params = new URLSearchParams(window.location.search);
+    const version = params.get('version');
+    if (version) {
+        document.getElementById('app-version').textContent = version;
+    }
+</script>
+</body>
+</html>
